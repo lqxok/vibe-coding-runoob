@@ -34,10 +34,10 @@ jobs:
       - name: 初始化 Capacitor 并生成安卓工程
         run: |
           npm install @capacitor/core @capacitor/android @capacitor/cli
-          npx cap init "我的任务" "com.lqxok.todo" --web-dir dist
+          rm -f capacitor.config.ts capacitor.config.json
+          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.lqxok.todo",appName:"我的任务",webDir:"dist",server:{androidScheme:"http",cleartext:true}}, null, 2))'
           npx cap add android
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
-          npx cap sync android
 
       - name: 修复依赖冲突并编译 APK
         run: |
