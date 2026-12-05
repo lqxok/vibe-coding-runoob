@@ -1,30 +1,35 @@
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
-import type { Task, TaskPriority } from '../types/task'
+import { computed, reactive, ref, watch } from 'vue'
+import type { Task, TaskPriority, TaskStatus } from '../types/task'
 
 const props = defineProps<{
   modelValue: boolean
+  task?: Task | null
 }>()
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
   create: [task: Task]
+  update: [task: Task]
 }>()
 
 const form = reactive<{
   title: string
   description: string
+  status: TaskStatus
   priority: TaskPriority
   dueDate: string
   dueTime: string
 }>({
   title: '',
   description: '',
+  status: 'todo',
   priority: 'medium',
   dueDate: getTodayLocalDate(),
   dueTime: '',
 })
 
+const isEditing = computed(() => Boolean(props.task))
 const titleError = ref('')
 
 function getTodayLocalDate(): string {
@@ -43,16 +48,30 @@ function createTaskId(): string {
 }
 
 watch(
-  () => props.modelValue,
-  (isOpen) => {
-    if (isOpen) {
-      form.title = ''
-      form.description = ''
-      form.priority = 'medium'
-      form.dueDate = getTodayLocalDate()
-      form.dueTime = ''
-      titleError.value = ''
+  () => [props.modelValue, props.task] as const,
+  ([isOpen, task]) => {
+    if (!isOpen) {
+      return
     }
+
+    titleError.value = ''
+    if (task) {
+      form.title = task.title
+      form.description = task.description
+      form.status = task.status
+      form.priority = task.priority
+      const dueDateParts = (task.dueDate ?? '').split(' ')
+      form.dueDate = dueDateParts[0] ?? ''
+      form.dueTime = dueDateParts[1] ?? ''
+      return
+    }
+
+    form.title = ''
+    form.description = ''
+    form.status = 'todo'
+    form.priority = 'medium'
+    form.dueDate = getTodayLocalDate()
+    form.dueTime = ''
   },
 )
 
@@ -67,17 +86,22 @@ function submit() {
     return
   }
 
-  emit('create', {
-    id: createTaskId(),
+  const task: Task = {
+    id: props.task?.id ?? createTaskId(),
     title,
     description: form.description.trim(),
-    status: 'todo',
+    status: isEditing.value ? form.status : 'todo',
     priority: form.priority,
     dueDate: form.dueDate
       ? `${form.dueDate}${form.dueTime ? ` ${form.dueTime}` : ''}`
       : null,
-    createdAt: new Date().toISOString(),
-  })
+    createdAt: props.task?.createdAt ?? new Date().toISOString(),
+  }
+  if (isEditing.value) {
+    emit('update', task)
+  } else {
+    emit('create', task)
+  }
   close()
 }
 </script>
@@ -98,8 +122,12 @@ function submit() {
       >
         <div class="mb-6 flex items-start justify-between">
           <div>
-            <h2 id="task-modal-title" class="text-xl font-semibold text-slate-900 dark:text-slate-100">新建任务</h2>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">填写任务信息，稍后可以继续编辑。</p>
+            <h2 id="task-modal-title" class="text-xl font-semibold text-slate-900 dark:text-slate-100">
+              {{ isEditing ? '编辑任务' : '新建任务' }}
+            </h2>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {{ isEditing ? '修改任务信息并保存。' : '填写任务信息，稍后可以继续编辑。' }}
+            </p>
           </div>
           <button
             type="button"
@@ -161,6 +189,21 @@ function submit() {
             </select>
           </div>
 
+          <div v-if="isEditing">
+            <label for="task-status" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              状态
+            </label>
+            <select
+              id="task-status"
+              v-model="form.status"
+              class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-indigo-950 sm:text-sm"
+            >
+              <option value="todo">待办</option>
+              <option value="in-progress">进行中</option>
+              <option value="done">已完成</option>
+            </select>
+          </div>
+
           <div>
             <label for="task-due-date" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
               截止日期 <span class="font-normal text-slate-400">（选填）</span>
@@ -203,7 +246,7 @@ function submit() {
               type="submit"
               class="min-h-11 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             >
-              创建任务
+              {{ isEditing ? '保存修改' : '创建任务' }}
             </button>
           </div>
         </form>

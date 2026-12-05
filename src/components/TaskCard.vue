@@ -9,6 +9,7 @@ defineProps<{
 const emit = defineEmits<{
   toggle: []
   delete: []
+  edit: []
 }>()
 
 const priorityLabels = {
@@ -33,10 +34,15 @@ const priorityBadgeClasses = {
 
 <template>
   <article
-    class="flex items-start gap-4 rounded-2xl border border-slate-200 border-l-4 bg-white p-5 shadow-sm transition duration-200 hover:scale-[1.02] hover:border-indigo-200 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:hover:border-indigo-500 sm:p-6"
+    class="flex cursor-pointer items-start gap-4 rounded-2xl border border-slate-200 border-l-4 bg-white p-5 shadow-sm transition duration-200 hover:scale-[1.02] hover:border-indigo-200 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:hover:border-indigo-500 sm:p-6"
     :class="priorityBorderClasses[task.priority]"
+    @click="emit('edit')"
   >
-    <label class="flex size-11 shrink-0 cursor-pointer items-center justify-center" :aria-label="`切换${task.title}完成状态`">
+    <label
+      class="flex size-11 shrink-0 cursor-pointer items-center justify-center"
+      :aria-label="`切换${task.title}完成状态`"
+      @click.stop
+    >
       <input
         type="checkbox"
         :checked="task.status === 'done'"
@@ -68,13 +74,25 @@ const priorityBadgeClasses = {
       </div>
     </div>
 
-    <button
-      type="button"
-      :aria-label="`删除${task.title}`"
-      class="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-xl leading-none text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-500 dark:hover:bg-rose-950 dark:hover:text-rose-300"
-      @click="emit('delete')"
-    >
-      ×
-    </button>
+    <div class="-mr-2 -mt-2 flex shrink-0 flex-col">
+      <button
+        type="button"
+        :aria-label="`编辑${task.title}`"
+        class="flex size-11 items-center justify-center rounded-lg text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-500 dark:hover:bg-indigo-950 dark:hover:text-indigo-300"
+        @click.stop="emit('edit')"
+      >
+        <svg viewBox="0 0 20 20" fill="none" class="size-4" aria-hidden="true">
+          <path d="m12.7 3.8 3.5 3.5M4 16l3.2-.7L16 6.5a1.8 1.8 0 0 0-2.5-2.5l-8.8 8.8L4 16Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        :aria-label="`删除${task.title}`"
+        class="flex size-11 items-center justify-center rounded-lg text-xl leading-none text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-500 dark:hover:bg-rose-950 dark:hover:text-rose-300"
+        @click.stop="emit('delete')"
+      >
+        ×
+      </button>
+    </div>
   </article>
 </template>

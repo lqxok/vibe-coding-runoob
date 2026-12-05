@@ -10,6 +10,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   toggle: [id: string]
   delete: [id: string]
+  edit: [id: string]
 }>()
 
 const filters: { label: string; status: TaskStatus | 'all' }[] = [
@@ -57,6 +58,7 @@ const visibleTasks = computed(() =>
           :task="task"
           @toggle="emit('toggle', task.id)"
           @delete="emit('delete', task.id)"
+          @edit="emit('edit', task.id)"
         />
       </li>
     </ul>

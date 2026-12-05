@@ -10,6 +10,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   toggle: [id: string]
   delete: [id: string]
+  edit: [id: string]
   'status-change': [id: string, status: TaskStatus]
 }>()
 
@@ -94,6 +95,7 @@ function dropTask(event: DragEvent, status: TaskStatus) {
             :task="task"
             @toggle="emit('toggle', task.id)"
             @delete="emit('delete', task.id)"
+            @edit="emit('edit', task.id)"
           />
         </div>
 

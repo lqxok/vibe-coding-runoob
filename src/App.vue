@@ -16,9 +16,10 @@ import {
   tasks,
   updateTask,
 } from './stores/taskStore'
-import type { TaskStatus } from './types/task'
+import type { Task, TaskStatus } from './types/task'
 
 const isTaskModalOpen = ref(false)
+const editingTask = ref<Task | null>(null)
 const activeView = ref<'list' | 'kanban'>('list')
 const isMobileMenuOpen = ref(false)
 const completedCount = computed(() => tasks.filter((task) => task.status === 'done').length)
@@ -38,6 +39,19 @@ function changeTaskStatus(id: string, status: TaskStatus) {
   const task = tasks.find((item) => item.id === id)
   if (task) {
     updateTask({ ...task, status })
+  }
+}
+
+function openCreateTask() {
+  editingTask.value = null
+  isTaskModalOpen.value = true
+}
+
+function openEditTask(id: string) {
+  const task = tasks.find((item) => item.id === id)
+  if (task) {
+    editingTask.value = task
+    isTaskModalOpen.value = true
   }
 }
 
@@ -126,7 +140,7 @@ function changeTaskStatus(id: string, status: TaskStatus) {
             type="button"
             class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             :disabled="isLoading"
-            @click="isTaskModalOpen = true"
+            @click="openCreateTask"
           >
             <span aria-hidden="true">+</span>
             新建任务
@@ -181,17 +195,24 @@ function changeTaskStatus(id: string, status: TaskStatus) {
           :tasks="tasks"
           @toggle="toggleTask"
           @delete="deleteTask"
+          @edit="openEditTask"
         />
         <KanbanBoard
           v-else
           :tasks="tasks"
           @toggle="toggleTask"
           @delete="deleteTask"
+          @edit="openEditTask"
           @status-change="changeTaskStatus"
         />
       </template>
     </main>
-    <TaskModal v-model="isTaskModalOpen" @create="addTask" />
+    <TaskModal
+      v-model="isTaskModalOpen"
+      :task="editingTask"
+      @create="addTask"
+      @update="updateTask"
+    />
     <AgentAssistant @tasks-updated="replaceTasks" />
     <AccessTokenModal />
   </div>
