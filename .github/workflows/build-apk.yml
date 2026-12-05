@@ -36,11 +36,17 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: 编译生成 APK
+      - name: 修复依赖冲突并编译 APK
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+         cat << 'EOF' >> android/app/build.gradle
+
+         dependencies {
+           implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
+         }
+         EOF
+         cd android
+         chmod +x gradlew
+         ./gradlew assembleDebug
 
       - name: 上传 APK 供下载
         uses: actions/upload-artifact@v4
