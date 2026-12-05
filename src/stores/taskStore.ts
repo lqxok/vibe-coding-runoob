@@ -1,63 +1,94 @@
-import { reactive, watch } from 'vue'
+import { reactive, ref } from 'vue'
 import type { Task } from '../types/task'
-import { hasStoredTasks, loadTasks, saveTasks } from '../utils/storage'
+import { API_BASE_URL, apiFetch } from '../utils/api'
 
-function createExampleTasks(): Task[] {
-  return [
-    {
-      id: 'example-task-1',
-      title: '整理本周任务',
-      description: '梳理本周的重点事项并安排优先级。',
-      status: 'done',
-      priority: 'medium',
-      dueDate: '2026-12-06',
-      createdAt: '2026-12-04T09:00:00',
-    },
-    {
-      id: 'example-task-2',
-      title: '完成任务管理页面',
-      description: '搭建任务列表和新建任务弹窗，完善基础交互。',
-      status: 'in-progress',
-      priority: 'high',
-      dueDate: '2026-12-08',
-      createdAt: '2026-12-05T09:00:00',
-    },
-    {
-      id: 'example-task-3',
-      title: '检查任务优先级',
-      description: '确认每项任务的优先级和截止时间。',
-      status: 'todo',
-      priority: 'low',
-      dueDate: '2026-12-10',
-      createdAt: '2026-12-05T10:00:00',
-    },
-  ]
+export const tasks = reactive<Task[]>([])
+export const isLoading = ref(false)
+export const errorMessage = ref('')
+
+export function replaceTasks(updatedTasks: Task[]): void {
+  tasks.splice(0, tasks.length, ...updatedTasks)
+  errorMessage.value = ''
 }
 
-export const tasks = reactive<Task[]>(
-  hasStoredTasks() ? loadTasks() : createExampleTasks(),
-)
-
-watch(
-  tasks,
-  () => saveTasks(tasks),
-  { deep: true, immediate: true },
-)
-
-export function addTask(task: Task): void {
-  tasks.push(task)
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : '未知错误'
 }
 
-export function updateTask(updatedTask: Task): void {
-  const existingTask = tasks.find((task) => task.id === updatedTask.id)
-  if (existingTask) {
-    Object.assign(existingTask, updatedTask)
+async function request(path = '', options: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(options.headers)
+  if (options.body !== undefined) {
+    headers.set('Content-Type', 'application/json')
+  }
+
+  const response = await apiFetch(`${API_BASE_URL}/api/tasks${path}`, {
+    ...options,
+    headers,
+  })
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+  }
+  return response
+}
+
+export async function loadTasks(): Promise<void> {
+  isLoading.value = true
+  errorMessage.value = ''
+
+  try {
+    const response = await request()
+    const loadedTasks = (await response.json()) as Task[]
+    tasks.splice(0, tasks.length, ...loadedTasks)
+  } catch (error) {
+    errorMessage.value = `加载任务失败：${getErrorMessage(error)}`
+  } finally {
+    isLoading.value = false
   }
 }
 
-export function deleteTask(id: string): void {
-  const taskIndex = tasks.findIndex((task) => task.id === id)
-  if (taskIndex !== -1) {
-    tasks.splice(taskIndex, 1)
+export async function addTask(task: Task): Promise<void> {
+  errorMessage.value = ''
+
+  try {
+    const response = await request('', {
+      method: 'POST',
+      body: JSON.stringify(task),
+    })
+    tasks.push((await response.json()) as Task)
+  } catch (error) {
+    errorMessage.value = `创建任务失败：${getErrorMessage(error)}`
+  }
+}
+
+export async function updateTask(updatedTask: Task): Promise<void> {
+  errorMessage.value = ''
+
+  try {
+    const response = await request(`/${encodeURIComponent(updatedTask.id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(updatedTask),
+    })
+    const savedTask = (await response.json()) as Task
+    const existingTask = tasks.find((task) => task.id === savedTask.id)
+    if (existingTask) {
+      Object.assign(existingTask, savedTask)
+    }
+  } catch (error) {
+    errorMessage.value = `更新任务失败：${getErrorMessage(error)}`
+  }
+}
+
+export async function deleteTask(id: string): Promise<void> {
+  errorMessage.value = ''
+
+  try {
+    await request(`/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    const taskIndex = tasks.findIndex((task) => task.id === id)
+    if (taskIndex !== -1) {
+      tasks.splice(taskIndex, 1)
+    }
+  } catch (error) {
+    errorMessage.value = `删除任务失败：${getErrorMessage(error)}`
   }
 }

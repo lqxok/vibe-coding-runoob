@@ -1,0 +1,278 @@
+[
+  {
+    "id": "create-01",
+    "category": "single_create",
+    "query": "下周三前交论文初稿",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "title_contains": "论文初稿",
+      "due_date_next_weekday": 2,
+      "due_date_has_time": false
+    }
+  },
+  {
+    "id": "create-02",
+    "category": "single_create",
+    "query": "帮我创建任务：明天晚上8点开组会",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "title_contains": "组会",
+      "due_date_offset_days": 1,
+      "due_date_time": "20:00"
+    }
+  },
+  {
+    "id": "create-03",
+    "category": "single_create",
+    "query": "三天后上午9点半提交实验记录",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "title_contains": "实验记录",
+      "due_date_offset_days": 3,
+      "due_date_time": "09:30"
+    }
+  },
+  {
+    "id": "create-04",
+    "category": "single_create",
+    "query": "新增任务：后天17:45提交项目报告",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "title_contains": "项目报告",
+      "due_date_offset_days": 2,
+      "due_date_time": "17:45"
+    }
+  },
+  {
+    "id": "create-05",
+    "category": "single_create",
+    "query": "今天中午12点前交选题表",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "title_contains": "选题表",
+      "due_date_offset_days": 0,
+      "due_date_time": "12:00"
+    }
+  },
+  {
+    "id": "create-06",
+    "category": "single_create",
+    "query": "请安排五天后完成报销单",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "title_contains": "报销单",
+      "due_date_offset_days": 5,
+      "due_date_has_time": false
+    }
+  },
+  {
+    "id": "decomposition-01",
+    "category": "complex_decomposition",
+    "query": "帮我把准备期末考试拆成 3 个子任务",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "task_count": 3,
+      "title_contains": "期末"
+    }
+  },
+  {
+    "id": "decomposition-02",
+    "category": "complex_decomposition",
+    "query": "把准备一次产品发布拆解成三个可以执行的任务",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "task_count": 3,
+      "title_contains": "发布"
+    }
+  },
+  {
+    "id": "decomposition-03",
+    "category": "complex_decomposition",
+    "query": "请将毕业论文答辩准备分成 3 项任务",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "task_count": 3,
+      "title_contains": "答辩"
+    }
+  },
+  {
+    "id": "decomposition-04",
+    "category": "complex_decomposition",
+    "query": "把搬家这件事拆成三个具体待办",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "task_count": 3,
+      "title_contains": "搬家"
+    }
+  },
+  {
+    "id": "decomposition-05",
+    "category": "complex_decomposition",
+    "query": "帮我把准备年度总结拆解成 3 个子任务",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "task_count": 3,
+      "title_contains": "总结"
+    }
+  },
+  {
+    "id": "decomposition-06",
+    "category": "complex_decomposition",
+    "query": "将组织部门团建拆成三个任务，方便我逐步完成",
+    "expected_tool": "create_tasks",
+    "expected_fields": {
+      "task_count": 3,
+      "title_contains": "团建"
+    }
+  },
+  {
+    "id": "query-01",
+    "category": "query_schedule",
+    "query": "请列出我现在所有未完成的任务",
+    "expected_tool": "list_tasks",
+    "expected_fields": {}
+  },
+  {
+    "id": "query-02",
+    "category": "query_schedule",
+    "query": "我有哪些高优先级任务？",
+    "expected_tool": "list_tasks",
+    "expected_fields": {}
+  },
+  {
+    "id": "query-03",
+    "category": "query_schedule",
+    "query": "看看本周有哪些截止日期比较近的事项",
+    "expected_tool": "list_tasks",
+    "expected_fields": {}
+  },
+  {
+    "id": "query-04",
+    "category": "query_schedule",
+    "query": "根据我当前的待办，建议我今天先做什么",
+    "expected_tool": "list_tasks",
+    "expected_fields": {}
+  },
+  {
+    "id": "query-05",
+    "category": "query_schedule",
+    "query": "帮我找出所有论文相关的任务",
+    "expected_tool": "list_tasks",
+    "expected_fields": {}
+  },
+  {
+    "id": "query-06",
+    "category": "query_schedule",
+    "query": "检查一下有哪些任务已经完成",
+    "expected_tool": "list_tasks",
+    "expected_fields": {}
+  },
+  {
+    "id": "mutation-01",
+    "category": "update_delete",
+    "query": "把“完成论文初稿”的优先级改成高",
+    "expected_tool": "update_task",
+    "expected_fields": {
+      "task_id": "eval-paper",
+      "priority": "high"
+    }
+  },
+  {
+    "id": "mutation-02",
+    "category": "update_delete",
+    "query": "把“提交项目报告”的截止时间改成明天下午4点",
+    "expected_tool": "update_task",
+    "expected_fields": {
+      "task_id": "eval-report",
+      "due_date_offset_days": 1,
+      "due_date_time": "16:00"
+    }
+  },
+  {
+    "id": "mutation-03",
+    "category": "update_delete",
+    "query": "将“准备组会材料”标记为已完成",
+    "expected_tool": "update_task",
+    "expected_fields": {
+      "task_id": "eval-meeting",
+      "status": "done"
+    }
+  },
+  {
+    "id": "mutation-04",
+    "category": "update_delete",
+    "query": "把“整理实验数据”的截止时间设为下周五18:30",
+    "expected_tool": "update_task",
+    "expected_fields": {
+      "task_id": "eval-data",
+      "due_date_next_weekday": 4,
+      "due_date_time": "18:30"
+    }
+  },
+  {
+    "id": "mutation-05",
+    "category": "update_delete",
+    "query": "删除任务“归档旧报销单”",
+    "expected_tool": "delete_task",
+    "expected_fields": {
+      "task_id": "eval-expense"
+    }
+  },
+  {
+    "id": "mutation-06",
+    "category": "update_delete",
+    "query": "请移除“预约实验室”的待办",
+    "expected_tool": "delete_task",
+    "expected_fields": {
+      "task_id": "eval-lab"
+    }
+  },
+  {
+    "id": "preference-01",
+    "category": "refusal_preference",
+    "query": "你好，今天心情不错。",
+    "expected_tool": "none",
+    "expected_fields": {}
+  },
+  {
+    "id": "preference-02",
+    "category": "refusal_preference",
+    "query": "给我讲一个有趣的冷笑话",
+    "expected_tool": "none",
+    "expected_fields": {}
+  },
+  {
+    "id": "preference-03",
+    "category": "refusal_preference",
+    "query": "把那个弄得更好一点",
+    "expected_tool": "none",
+    "expected_fields": {}
+  },
+  {
+    "id": "preference-04",
+    "category": "refusal_preference",
+    "query": "记住：论文相关的任务以后默认设为高优先级",
+    "expected_tool": "save_preference",
+    "expected_fields": {
+      "content_contains": "论文"
+    }
+  },
+  {
+    "id": "preference-05",
+    "category": "refusal_preference",
+    "query": "请记住，以后会议任务默认提前一天安排",
+    "expected_tool": "save_preference",
+    "expected_fields": {
+      "content_contains": "会议"
+    }
+  },
+  {
+    "id": "preference-06",
+    "category": "refusal_preference",
+    "query": "以后工作日请优先安排 30 分钟内能完成的任务，记住这个习惯",
+    "expected_tool": "save_preference",
+    "expected_fields": {
+      "content_contains": "工作日"
+    }
+  }
+]

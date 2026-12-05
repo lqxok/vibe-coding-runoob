@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Task } from '../types/task'
+import { formatDueDate } from '../utils/dateFormat'
 
 defineProps<{
   task: Task
@@ -28,30 +29,6 @@ const priorityBadgeClasses = {
   high: 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
 }
 
-function formatDate(date: string) {
-  const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
-  if (!dateParts) {
-    return '日期无效'
-  }
-
-  const year = Number(dateParts[1])
-  const month = Number(dateParts[2])
-  const day = Number(dateParts[3])
-  const parsedDate = new Date(`${date}T00:00:00`)
-  if (
-    Number.isNaN(parsedDate.getTime()) ||
-    parsedDate.getFullYear() !== year ||
-    parsedDate.getMonth() !== month - 1 ||
-    parsedDate.getDate() !== day
-  ) {
-    return '日期无效'
-  }
-
-  return new Intl.DateTimeFormat('zh-CN', {
-    month: 'short',
-    day: 'numeric',
-  }).format(parsedDate)
-}
 </script>
 
 <template>
@@ -86,7 +63,7 @@ function formatDate(date: string) {
             <rect x="2.25" y="3.5" width="11.5" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3" />
             <path d="M5 2.5v2M11 2.5v2M2.5 6.5h11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
           </svg>
-          截止 {{ formatDate(task.dueDate) }}
+          {{ task.dueDate ? `截止 ${formatDueDate(task.dueDate)}` : formatDueDate(task.dueDate) }}
         </span>
       </div>
     </div>

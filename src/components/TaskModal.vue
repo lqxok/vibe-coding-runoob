@@ -15,13 +15,25 @@ const form = reactive<{
   title: string
   description: string
   priority: TaskPriority
+  dueDate: string
+  dueTime: string
 }>({
   title: '',
   description: '',
   priority: 'medium',
+  dueDate: getTodayLocalDate(),
+  dueTime: '',
 })
 
 const titleError = ref('')
+
+function getTodayLocalDate(): string {
+  const today = new Date()
+  const year = today.getFullYear()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
 
 function createTaskId(): string {
   if (typeof globalThis.crypto?.randomUUID === 'function') {
@@ -37,6 +49,8 @@ watch(
       form.title = ''
       form.description = ''
       form.priority = 'medium'
+      form.dueDate = getTodayLocalDate()
+      form.dueTime = ''
       titleError.value = ''
     }
   },
@@ -53,19 +67,16 @@ function submit() {
     return
   }
 
-  const now = new Date()
-  const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10)
-
   emit('create', {
     id: createTaskId(),
     title,
     description: form.description.trim(),
     status: 'todo',
     priority: form.priority,
-    dueDate: localDate,
-    createdAt: now.toISOString(),
+    dueDate: form.dueDate
+      ? `${form.dueDate}${form.dueTime ? ` ${form.dueTime}` : ''}`
+      : null,
+    createdAt: new Date().toISOString(),
   })
   close()
 }
@@ -148,6 +159,36 @@ function submit() {
               <option value="medium">中</option>
               <option value="high">高</option>
             </select>
+          </div>
+
+          <div>
+            <label for="task-due-date" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              截止日期 <span class="font-normal text-slate-400">（选填）</span>
+            </label>
+            <div class="flex gap-2">
+              <input
+                id="task-due-date"
+                v-model="form.dueDate"
+                type="date"
+                class="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-indigo-950 sm:text-sm"
+              />
+              <input
+                v-model="form.dueTime"
+                type="time"
+                step="60"
+                aria-label="截止时间（可选）"
+                :disabled="!form.dueDate"
+                class="min-h-11 w-32 rounded-lg border border-slate-300 bg-white px-2 text-base text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-indigo-950 sm:text-sm"
+              />
+              <button
+                type="button"
+                class="min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                :disabled="!form.dueDate"
+                @click="form.dueDate = ''; form.dueTime = ''"
+              >
+                清除
+              </button>
+            </div>
           </div>
 
           <div class="flex justify-end gap-3 border-t border-slate-100 pt-5 dark:border-slate-800">
