@@ -25,6 +25,8 @@ jobs:
           java-version: '21'
 
       - name: 安装依赖并打包网页
+        env:
+          VITE_API_BASE_URL: http://134.175.42.73:8081
         run: |
           npm install
           npm run build
@@ -34,6 +36,7 @@ jobs:
           npm install @capacitor/core @capacitor/android @capacitor/cli
           npx cap init "我的任务" "com.lqxok.todo" --web-dir dist
           npx cap add android
+          sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
       - name: 修复依赖冲突并编译 APK
